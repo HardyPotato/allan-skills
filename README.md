@@ -11,6 +11,24 @@ codex plugin add allan-skills@allan-skills
 
 Choose **Ask Allan** (`allan-skills:ask-allan`) when you want help picking a skill. Run **Set Up Allan Skills** (`allan-skills:setup-allan-skills`) when you want to record or change a repo’s issue tracker, triage labels, or domain-documentation layout. Setup uses `AGENTS.md` and follows the project’s existing conventions when available.
 
+## Sync upstream updates
+
+The **Sync upstream** workflow checks `mattpocock/skills:main` every Monday at 06:17 UTC. You can also run it from the [Actions tab](https://github.com/HardyPotato/allan-skills/actions/workflows/sync-upstream.yml). When upstream has new commits, the workflow opens a pull request against this fork’s `main`.
+
+Review the changes, especially the `allan-skills` manifests, `ask-allan`, and `setup-allan-skills`. Use **Create a merge commit** so Git records the upstream commits as integrated. When the merged skills are ready for Codex, increment the plugin version if upstream did not already provide a version higher than the installed one. Keep `package.json`, `package-lock.json`, and `.claude-plugin/plugin.json` in sync.
+
+If GitHub reports merge conflicts, use a clone of this fork. Add the `upstream` remote once, then merge onto a review branch:
+
+```bash
+git remote add upstream https://github.com/mattpocock/skills.git
+git fetch origin main
+git fetch upstream main
+git switch -c sync/upstream origin/main
+git merge upstream/main
+```
+
+Resolve the conflicts on that branch, retaining the Allan-specific behavior. Run `npm ci`, `npm run check-frontmatter`, and `npm run check-plugin-version`, then push the branch and open a PR against this fork’s `main`. Merge it with a merge commit and close the original sync PR if it is still open.
+
 ## Why These Skills Exist
 
 Matt Pocock built these skills to address common failure modes in coding agents.
