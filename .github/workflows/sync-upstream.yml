@@ -7,19 +7,19 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
 
 concurrency:
   group: sync-upstream
   cancel-in-progress: false
 
 jobs:
-  propose:
+  check:
     if: github.repository == 'HardyPotato/allan-skills' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Open an upstream update pull request
+      - name: Check for upstream updates
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
@@ -38,14 +38,7 @@ jobs:
             exit 0
           fi
 
-          body=$(cat <<'BODY'
-          This PR brings in commits from `mattpocock/skills:main`.
-
-          Review the changes to the Allan Skills manifests and the `ask-allan` and `setup-allan-skills` skills. Use **Create a merge commit** so future syncs recognize these upstream commits. If there are conflicts, use the resolution steps in the fork’s README.
-          BODY
-          )
-          pr_url=$(gh api --method POST "repos/$GH_REPO/pulls" \
-            -f base=main -f head=mattpocock:main \
-            -f title='Sync updates from Matt Pocock Skills' -f body="$body" \
-            --jq .html_url)
-          printf 'Opened upstream update for review: %s\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
+          compare="https://github.com/$GH_REPO/compare/HardyPotato:main...mattpocock:main?expand=1"
+          printf '%s upstream commit(s) are ready for review. [Open a pull request](%s).\n' "$ahead" "$compare" >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=Upstream updates available::Review and open a pull request from $compare"
+          exit 1

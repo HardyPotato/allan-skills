@@ -13,7 +13,7 @@ Choose **Ask Allan** (`allan-skills:ask-allan`) when you want help picking a ski
 
 ## Sync upstream updates
 
-The **Sync upstream** workflow checks `mattpocock/skills:main` every Monday at 06:17 UTC. You can also run it from the [Actions tab](https://github.com/HardyPotato/allan-skills/actions/workflows/sync-upstream.yml). When upstream has new commits, the workflow opens a pull request against this fork’s `main`.
+The **Sync upstream** workflow checks `mattpocock/skills:main` every Monday at 06:17 UTC. You can also run it from the [Actions tab](https://github.com/HardyPotato/allan-skills/actions/workflows/sync-upstream.yml). When new commits need review, the run flags them and links to a [pre-filled pull request](https://github.com/HardyPotato/allan-skills/compare/HardyPotato:main...mattpocock:main?expand=1) against this fork’s `main`. If a sync PR is already open, the run links to that PR instead. The workflow has read-only access.
 
 Review the changes, especially the `allan-skills` manifests, `ask-allan`, and `setup-allan-skills`. Use **Create a merge commit** so Git records the upstream commits as integrated. When the merged skills are ready for Codex, increment the plugin version if upstream did not already provide a version higher than the installed one. Keep `package.json`, `package-lock.json`, and `.claude-plugin/plugin.json` in sync.
 
