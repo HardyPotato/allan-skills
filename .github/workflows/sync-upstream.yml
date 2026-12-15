@@ -25,14 +25,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ahead=$(gh api "repos/$GH_REPO/compare/HardyPotato:main...mattpocock:main" --jq .ahead_by)
+          if [[ ! "$ahead" =~ ^[0-9]+$ ]]; then
+            echo "::error::GitHub returned an invalid upstream commit count."
+            exit 1
+          fi
           if [[ "$ahead" == 0 ]]; then
             echo "All upstream commits are already in Allan Skills." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           existing=$(gh api --method GET "repos/$GH_REPO/pulls" \
-            -f state=open -f base=main -f head=mattpocock:main \
-            --jq '.[0].html_url // empty')
+            -f state=open -f base=main -F per_page=100 --paginate \
+            --jq '.[] | select(.head.label == "mattpocock:main" or .head.label == "HardyPotato:sync/upstream") | .html_url')
           if [[ -n "$existing" ]]; then
             printf 'Upstream update is already open for review: %s\n' "$existing" >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -40,5 +44,4 @@ jobs:
 
           compare="https://github.com/$GH_REPO/compare/HardyPotato:main...mattpocock:main?expand=1"
           printf '%s upstream commit(s) are ready for review. [Open a pull request](%s).\n' "$ahead" "$compare" >> "$GITHUB_STEP_SUMMARY"
-          echo "::error title=Upstream updates available::Review and open a pull request from $compare"
-          exit 1
+          echo "::notice title=Upstream updates available::$ahead upstream commit(s) ready for review at $compare"
