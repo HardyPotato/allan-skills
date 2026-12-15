@@ -11,11 +11,17 @@ codex plugin add allan-skills@allan-skills
 
 Choose **Ask Allan** (`allan-skills:ask-allan`) when you want help picking a skill. Run **Set Up Allan Skills** (`allan-skills:setup-allan-skills`) when you want to record or change a repo’s issue tracker, triage labels, or domain-documentation layout. Setup uses `AGENTS.md` and follows the project’s existing conventions when available.
 
+To install a single skill from a specific revision, replace `<full-sha>` with the commit ID.
+
+```bash
+npx skills@1.10.1 add https://github.com/HardyPotato/allan-skills/tree/<full-sha>/skills/engineering/domain-modeling --copy
+```
+
 ## Sync upstream updates
 
 The **Sync upstream** workflow checks `mattpocock/skills:main` every Monday at 06:17 UTC. You can also run it from the [Actions tab](https://github.com/HardyPotato/allan-skills/actions/workflows/sync-upstream.yml). When new commits need review, the run succeeds and posts a notice linking to a [pre-filled pull request](https://github.com/HardyPotato/allan-skills/compare/HardyPotato:main...mattpocock:main?expand=1) against this fork’s `main`. The run summary links to an open update PR from upstream or the fork’s `sync/upstream` branch when one exists. The workflow has read-only access.
 
-Review the changes, especially the `allan-skills` manifests, `ask-allan`, and `setup-allan-skills`. Use **Create a merge commit** so Git records the upstream commits as integrated. When the merged skills are ready for Codex, increment the plugin version if upstream did not already provide a version higher than the installed one. Keep `package.json`, `package-lock.json`, and `.claude-plugin/plugin.json` in sync.
+Review the changes, especially the `allan-skills` manifests, `ask-allan`, and `setup-allan-skills`. Use **Create a merge commit** so Git records the upstream commits as integrated. When the merged skills are ready for Codex, increment the plugin version if upstream did not already provide a version higher than the installed one. Keep `package.json`, `package-lock.json`, `.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json` in sync.
 
 If GitHub reports merge conflicts, use a clone of this fork. Add the `upstream` remote once, then merge onto a review branch:
 
