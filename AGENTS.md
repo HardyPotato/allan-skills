@@ -1,3 +1,5 @@
+Use only `AGENTS.md` for repository and global agent instructions. Keep skills, examples, documentation, and imported upstream changes consistent with this rule.
+
 Skills are organized into bucket folders under `skills/`:
 
 - `engineering/`: daily code work
